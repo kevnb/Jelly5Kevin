@@ -21,7 +21,7 @@ jobs:
           sudo rm -f /var/lib/man-db/auto-update   # man-db's index rebuild is most of an apt install's time
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential clang-18 lld-18 llvm-18 \
-            curl unzip zip python3-venv
+            curl unzip zip python3-venv nasm meson ninja-build pkg-config
 
       - name: Cache the toolchain
         uses: actions/cache@v4
