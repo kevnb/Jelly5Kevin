@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * HDMI bitstream ("Innstillinger: HDMI-bitstrøm"): Dolby Digital, Dolby Digital
- * Plus (with Atmos), Dolby TrueHD (with Atmos), DTS and DTS:X go to the TV or
+ * Plus (with Atmos), Dolby TrueHD (with Atmos), DTS and DTS-HD (MA, HRA, :X) go to the TV or
  * receiver undecoded, as IEC 61937
  * bursts on the "Ex" audio ports the PS5's disc player uses. Only the formats
  * the TV or receiver lists (its EDID, read from the system) and the viewer
@@ -25,9 +25,9 @@ extern "C" {
 enum {
     JELLY5_BS_AC3 = 1,    /* Dolby Digital */
     JELLY5_BS_EAC3 = 2,   /* Dolby Digital Plus (Atmos as DD+ JOC) */
-    JELLY5_BS_DTS = 4,    /* DTS core (DTS-HD HRA and MA keep decoding to lossless PCM) */
+    JELLY5_BS_DTS = 4,    /* DTS core */
     JELLY5_BS_TRUEHD = 8, /* Dolby TrueHD (Atmos included), as MAT on the system port */
-    JELLY5_BS_DTSX = 16,  /* DTS:X, whole (core and extensions) as DTS-HD Type IV bursts */
+    JELLY5_BS_DTSX = 16,  /* DTS-HD (HRA, MA, DTS:X), whole (core and extensions) as Type IV bursts */
 };
 
 /* What the viewer allows for the next playback (0: off). Set before each run. */

@@ -202,15 +202,18 @@ int jelly5_bs_open(int codec_id, int profile, int sample_rate, int channels)
         want = JELLY5_BS_TRUEHD, mode = 5, s_name = "Dolby TrueHD";
         s_pt = s_sys = true, pt_codec = pt::Codec::truehd;
     } else if (codec_id == AV_CODEC_ID_DTS) {
-        /* DTS:X goes whole as DTS-HD, its objects for the receiver to render. DTS-HD HRA and MA
-         * keep decoding here to lossless PCM: on this 192 kHz carrier a frame over ~6.1 Mbit/s
-         * (high-bitrate 7.1 MA) can only go as its lossy core. Express decodes too: it has no
-         * core to send. */
-        if (profile == AV_PROFILE_DTS_HD_MA_X || profile == AV_PROFILE_DTS_HD_MA_X_IMAX) {
-            want = JELLY5_BS_DTSX, mode = 4, s_name = "DTS:X";
+        /* DTS-HD (HRA, MA, DTS:X) goes whole, core and extensions, for the receiver to decode
+         * (DTS:X verified on a Samsung HW-Q990F, 2026-12-14). On this 192 kHz carrier a frame over
+         * ~6.1 Mbit/s goes as its core alone for 60 s, as FFmpeg's muxer does. A receiver that
+         * does not list DTS-HD gets it decoded here to lossless PCM, as before. Express decodes:
+         * it has no core to send. */
+        if (profile == AV_PROFILE_DTS_HD_MA_X || profile == AV_PROFILE_DTS_HD_MA_X_IMAX ||
+            profile == AV_PROFILE_DTS_HD_MA || profile == AV_PROFILE_DTS_HD_HRA) {
+            want = JELLY5_BS_DTSX, mode = 4;
+            s_name = profile == AV_PROFILE_DTS_HD_MA ? "DTS-HD MA"
+                     : profile == AV_PROFILE_DTS_HD_HRA ? "DTS-HD HRA" : "DTS:X";
             s_pt = true, pt_codec = pt::Codec::dtshd;
-        } else if (profile == AV_PROFILE_DTS_HD_MA || profile == AV_PROFILE_DTS_HD_HRA ||
-                   profile == AV_PROFILE_DTS_EXPRESS) {
+        } else if (profile == AV_PROFILE_DTS_EXPRESS) {
             return -1;
         } else {
             want = JELLY5_BS_DTS, mode = 2, s_format = Format::dts, s_name = "DTS";
