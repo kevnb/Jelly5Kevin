@@ -1,7 +1,9 @@
 # Builds Jelly5 for the PS5 (PPSA99505) on GitHub's Ubuntu runners, as docs/DEVELOPMENT.md and
 # app/scripts/build.sh describe it: the payload SDK and pacbrew sysroot from
-# scripts/setup-toolchain.sh, without AV1 (JELLY5_AV1=0: the sysroot's FFmpeg 7.0), packed as a
-# release (.ffpfsc, folder and ZIP; no .env.local server, no log host).
+# scripts/setup-toolchain.sh, with AV1 (FFmpeg 7.1 + dav1d from scripts/build-av1.sh, which
+# setup-toolchain.sh runs), packed as a release (.ffpfsc, folder and ZIP; no .env.local server,
+# no log host). Without AV1 the device profile leaves AV1 out and Jellyfin transcodes AV1 films
+# to H.264 with a single audio track.
 name: Build PS5
 
 on:
@@ -45,12 +47,12 @@ jobs:
           export LLVM_CONFIG=llvm-config-18
           eval "$(scripts/setup-toolchain.sh --env)"
           cd app
-          LC_ALL=C JELLY5_AV1=0 bash scripts/build.sh --release
+          LC_ALL=C JELLY5_AV1=1 bash scripts/build.sh --release
           llvm-readelf-18 -d build/llvm-pie.elf | grep -E 'NEEDED' || true
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Jelly5-PPSA99505-noAV1
+          name: Jelly5-PPSA99505
           path: |
             app/build/app/PPSA99505
             app/build/app/PPSA99505.ffpfsc
